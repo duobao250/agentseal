@@ -1,0 +1,22 @@
+[package]
+name = "ac-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ac-proto = { workspace = true }
+ac-crypto = { workspace = true }
+tokio = { workspace = true }
+tokio-tungstenite = { workspace = true }
+rustls = { workspace = true }
+futures = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+bytes = { workspace = true }
+ciborium = { workspace = true }
+thiserror = { workspace = true }
+ed25519-dalek = { workspace = true }
+zeroize = { workspace = true }
+serde = { workspace = true }
