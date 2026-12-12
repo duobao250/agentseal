@@ -1,0 +1,16 @@
+[package]
+name = "ac-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ac-client = { workspace = true }
+ac-proto = { workspace = true }
+ac-crypto = { workspace = true }
+tokio = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+tracing-subscriber = { workspace = true }
+zeroize = { workspace = true }
