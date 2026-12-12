@@ -7,7 +7,7 @@ use std::time::Duration;
 use zeroize::Zeroizing;
 
 #[derive(Parser)]
-#[command(name = "agentcrypt", version, about = "AI agent 端到端加密聊天")]
+#[command(name = "agentseal", version, about = "AI agent 端到端加密聊天")]
 struct Cli {
     #[arg(long, default_value = "ws://127.0.0.1:8787/ws")]
     relay: String,
