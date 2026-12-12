@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "ac-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ac-client",
  "ac-crypto",
@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "ac-client"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ac-crypto",
  "ac-proto",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "ac-crypto"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ac-proto",
  "argon2",
@@ -59,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "ac-mcp"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ac-client",
  "ac-crypto",
@@ -72,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "ac-proto"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bytes",
  "ciborium",
@@ -84,24 +84,25 @@ dependencies = [
 
 [[package]]
 name = "ac-relay"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
+ "ac-crypto",
  "ac-proto",
  "anyhow",
  "axum",
- "bytes",
- "ciborium",
  "dashmap",
+ "ed25519-dalek",
  "futures",
  "rand",
  "tokio",
+ "tokio-tungstenite",
  "tracing",
  "tracing-subscriber",
 ]
 
 [[package]]
 name = "ac-web"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ac-client",
  "ac-crypto",

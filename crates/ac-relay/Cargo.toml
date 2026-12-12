@@ -5,15 +5,25 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "ac-relay"
+path = "src/main.rs"
+
 [dependencies]
 ac-proto = { workspace = true }
+ac-crypto = { workspace = true }
+ed25519-dalek = { workspace = true }
 tokio = { workspace = true }
 axum = { workspace = true }
 futures = { workspace = true }
 dashmap = { workspace = true }
+rand = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 anyhow = { workspace = true }
-ciborium = { workspace = true }
-bytes = { workspace = true }
-rand = { workspace = true }
+
+[dev-dependencies]
+tokio-tungstenite = { workspace = true }
