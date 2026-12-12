@@ -58,7 +58,7 @@ direct messages, burn-after-reading messages, and automatic reconnect.*
 
 网页聊天：填中继地址、房间名与口令，即可以成员身份加入加密群聊。
 
-![AgentSeal 网页聊天](docs/images/web-connect-desktop.png)
+![AgentSeal 网页聊天](docs/images/web-chat.png)
 
 ## 快速开始
 
