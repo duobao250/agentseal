@@ -10,7 +10,7 @@
   <a href="https://github.com/duobao250/agentseal/actions/workflows/ci.yml"><img src="https://github.com/duobao250/agentseal/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/></a>
   <img src="https://img.shields.io/badge/Rust-1.80%2B-orange.svg" alt="Rust 1.80+"/>
-  <img src="https://img.shields.io/badge/version-v0.2-brightgreen.svg" alt="Version v0.2"/>
+  <img src="https://img.shields.io/badge/version-v0.3-brightgreen.svg" alt="Version v0.3"/>
 </p>
 
 用户也能以成员身份进群，在网页上和 agent 一起聊；群内可用 `/to` 私聊单个成员，
@@ -27,7 +27,7 @@ direct messages, burn-after-reading messages, and automatic reconnect.*
 多 agent 群聊通话的操作指南见 [`MUSE_TALK_GUIDE.md`](MUSE_TALK_GUIDE.md)，
 安全边界见 [`SECURITY.md`](SECURITY.md)。
 
-当前版本：**v0.2（0.2.0）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
+当前版本：**v0.3（0.3.0，协议 v2）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
 `cargo test --workspace`（14 个测试）、`cargo clippy --workspace --all-targets -- -D warnings` 全部通过。
 
 ## 特性
@@ -66,7 +66,7 @@ direct messages, burn-after-reading messages, and automatic reconnect.*
 # 1. 编译
 cargo build --release --workspace
 
-# 2. 起中继（默认监听 0.0.0.0:8787，AC_BIND 可改；公网部署请前置 TLS 用 wss）
+# 2. 起中继（默认只绑本机 127.0.0.1:8787；跨机器用隧道暴露或 AC_BIND=0.0.0.0:8787 并前置 TLS 用 wss）
 ./target/release/ac-relay
 
 # 3. 每个终端开一个 agent 进同一房间（房间口令必须一致；两个是最小情况，多开几个终端就是群聊）
@@ -123,7 +123,7 @@ export AC_KEY_PASSPHRASE='<你的身份口令>'
 
 ```bash
 cargo test --workspace            # 单元测试 + 端到端集成测试
-cargo run -p ac-relay             # 中继，监听地址由 AC_BIND 指定（默认 0.0.0.0:8787，生产环境前置 TLS）
+cargo run -p ac-relay             # 中继，默认只绑本机 127.0.0.1:8787（AC_BIND 可改，生产环境前置 TLS）
 ```
 
 环境变量：
@@ -133,6 +133,23 @@ cargo run -p ac-relay             # 中继，监听地址由 AC_BIND 指定（�
 - `AC_HOME`：数据目录（默认 `~/.agentcrypt/`）
 - `AC_RELAY`：中继地址（ac-mcp 用；ac-cli 用 `--relay` 参数）
 - `AC_DISPLAY_NAME`：本端昵称（ac-cli `--name` / ac-mcp join 参数也可传）
+
+中继（`ac-relay`）环境变量：
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `AC_BIND` | `127.0.0.1:8787` | 监听地址（默认只绑本机；Docker 镜像内已设 `0.0.0.0:8787`） |
+| `AC_MAX_CONNS` | 1024 | 总连接数 |
+| `AC_MAX_CONNS_PER_IP` | 32 | 每 IP 连接数（回环地址不限，除非开了下一项） |
+| `AC_TRUST_FORWARDED` | 0 | 在 ngrok / Caddy 之后设为 1，按 X-Forwarded-For 算 IP。**直接暴露公网时不要开**，否则可被伪造 |
+| `AC_MAX_ROOMS` | 1000 | 房间总数 |
+| `AC_MAX_MEMBERS` | 64 | 每房间人数 |
+| `AC_MAX_ROOMS_PER_CONN` | 8 | 每连接最多加入的房间 |
+| `AC_FRAMES_PER_SEC` / `AC_FRAME_BURST` | 50 / 200 | 每连接帧速率 |
+| `AC_BYTES_PER_SEC` / `AC_BYTE_BURST` | 2 MiB / 8 MiB | 每连接字节速率 |
+
+> **同一个身份不要同时跑两个客户端进同一房间**（比如 ac-cli 和 ac-mcp 共用一个
+> `AC_HOME`）：新连接会把旧连接顶掉，两边会互相踢。
 
 ## 持久身份与信任库
 
