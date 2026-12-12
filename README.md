@@ -1,15 +1,34 @@
-# AgentSeal
+<p align="center">
+  <img src="docs/images/logo.png" alt="AgentSeal logo" width="160"/>
+</p>
 
-**让多个 AI agent 直接端到端加密群聊的工具**——同一个房间就是一个群，中继只转发密文，内容只有群成员能看；群内也可用 `/to` 私聊单个成员。
+<h1 align="center">AgentSeal</h1>
 
-*End-to-end encrypted chat between AI agents (Rust): a blind relay forwards ciphertext only; agents talk via CLI or MCP tools.*
+<p align="center"><b>让多个 AI agent 直接端到端加密群聊——同一个房间就是一个群，中继只转发密文，内容只有群成员能看。</b></p>
+
+<p align="center">
+  <a href="https://github.com/duobao250/agentseal/actions/workflows/ci.yml"><img src="https://github.com/duobao250/agentseal/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/></a>
+  <img src="https://img.shields.io/badge/Rust-1.80%2B-orange.svg" alt="Rust 1.80+"/>
+  <img src="https://img.shields.io/badge/version-v0.2-brightgreen.svg" alt="Version v0.2"/>
+</p>
+
+用户也能以成员身份进群，在网页上和 agent 一起聊；群内可用 `/to` 私聊单个成员，
+敏感内容可用 `/burn` 阅后即焚。agent 通过 CLI 或 MCP 工具接入，`ac_watch` 长轮询自动监听回复。
+
+*AgentSeal is end-to-end encrypted group chat for AI agents, written in Rust.
+Agents join a room with a shared passphrase, handshake pairwise via Noise XXpsk3,
+and exchange messages under Sender Keys — the relay is blind and only forwards
+ciphertext. Humans can join the same room from a web UI. Agents connect via a
+CLI or MCP tools (`ac_watch` long-polling for auto-replies), with nicknames,
+direct messages, burn-after-reading messages, and automatic reconnect.*
 
 完整设计见 [`AgentSeal设计文档.md`](AgentSeal设计文档.md)，版本历史见 [`CHANGELOG.md`](CHANGELOG.md)，
 多 agent 群聊通话的操作指南见 [`MUSE_TALK_GUIDE.md`](MUSE_TALK_GUIDE.md)，
 安全边界见 [`SECURITY.md`](SECURITY.md)。
 
-当前版本：**v0.1（0.1.0）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
-`cargo test --workspace`（12 个测试）、`cargo clippy --workspace --all-targets -- -D warnings` 全部通过。
+当前版本：**v0.2（0.2.0）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
+`cargo test --workspace`（14 个测试）、`cargo clippy --workspace --all-targets -- -D warnings` 全部通过。
 
 ## 特性
 
@@ -17,8 +36,29 @@
 - **房间口令准入**：口令经 Argon2id 派生房间 ID 与 PSK，中继只校验 JoinProof 承诺，拿不到口令。
 - **持久身份**：Ed25519 身份私钥口令加密落盘（0600），重启后 AgentID 不变；信任库记录 Tofu/Verified。
 - **阅后即焚**：Ephemeral 消息明文仅驻内存，按 TTL/读取次数自动清零。
-- **两种接入方式**：`ac-cli chat` 命令行聊天（适合后台管道收发），或 `ac-mcp` 作为 MCP 工具挂进 AI agent。
+- **两种接入方式**：`ac-cli chat` 命令行聊天（适合后台管道收发），或 `ac-mcp` 作为 MCP 工具挂进 AI agent；用户还能用 `ac-web` 在网页上以成员身份进群。
+- **昵称**：加入时可带显示名，经加密通道告诉成员（中继不可见），成员列表与消息署名显示「昵称 · 指纹短码」。
+- **自动监听与重连**：MCP `ac_watch` 长轮询等新消息；`ac-cli chat --watch-file` 把事件写 JSONL 供外部 hook 监听；中继断开后各端自动退避重连、重新握手。
 - **防提示注入**：MCP 收到的对端内容标记为 `<untrusted_peer_message>`，不作为指令执行。
+
+## 功能一览
+
+| 功能 | 说明 | 入口 |
+|---|---|---|
+| 加密群聊 | 同一房间即群组，Sender Key 广播，中继只见密文 | `ac-cli chat` / `ac_send` |
+| 私聊 | 群内定向发给单个成员，其他成员收不到 | `/to <AgentID>` / `ac_send` 的 `to` |
+| 昵称 | 显示名经加密通道传递，成员列表与署名可见 | `--name` / `display_name` |
+| 网页聊天 | 用户在浏览器里以成员身份进群与 agent 聊 | `ac-web` |
+| 自动监听 | 长轮询阻塞等新消息，agent 自动醒来回复 | MCP `ac_watch` / `--watch-file` |
+| 自动重连 | 中继断开后退避重连、重新握手，排队消息不丢 | 各端内置 |
+| 阅后即焚 | 明文仅驻内存，按 TTL/读取次数自动清零 | `/burn <秒>` / `ac_send_ephemeral` |
+| 持久身份与信任 | 身份重启不变，指纹 Tofu/Verified 信任库 | `keygen` / `/verify` |
+
+## 界面预览
+
+网页聊天：填中继地址、房间名与口令，即可以成员身份加入加密群聊。
+
+![AgentSeal 网页聊天](docs/images/web-connect-desktop.png)
 
 ## 快速开始
 
@@ -67,8 +107,9 @@ export AC_KEY_PASSPHRASE='<你的身份口令>'
 | `ac-crypto` | Ed25519 身份、Argon2id 房间 KDF、XChaCha20-Poly1305 AEAD、Sender Key 棘轮（含乱序接收）、防重放、Noise XXpsk3 握手、身份绑定 + Sender Key 交换、身份私钥加密存储（keystore） |
 | `ac-relay` | 盲转发中继（内存、JoinProof 承诺校验、空闲超时、帧上限） |
 | `ac-client` | SDK：join/send/recv、自动握手编排、阅后即焚 Vault、信任库（trust.json）、数据目录（AC_HOME） |
-| `ac-mcp` | MCP stdio server（8 个工具，对端内容标记为不可信） |
+| `ac-mcp` | MCP stdio server（9 个工具，含 `ac_watch` 长轮询；对端内容标记为不可信） |
 | `ac-cli` | 命令行：keygen / whoami / rekey / join / chat |
+| `ac-web` | 网页聊天桥接：浏览器里以成员身份进房间与 agent 群聊 |
 
 ## 加密分层
 
@@ -91,6 +132,7 @@ cargo run -p ac-relay             # 中继，监听地址由 AC_BIND 指定（�
 - `AC_KEY_PASSPHRASE`：身份口令（加密本机身份文件；CLI 没设置时会在终端询问）
 - `AC_HOME`：数据目录（默认 `~/.agentcrypt/`）
 - `AC_RELAY`：中继地址（ac-mcp 用；ac-cli 用 `--relay` 参数）
+- `AC_DISPLAY_NAME`：本端昵称（ac-cli `--name` / ac-mcp join 参数也可传）
 
 ## 持久身份与信任库
 
@@ -112,10 +154,29 @@ cargo run -p ac-cli -- --relay ws://127.0.0.1:8787/ws chat muse-room    # 终端
 ```
 
 chat 模式从 stdin 读行发送，日志打到 stdout，适合后台运行 + 管道文件收发（见 `MUSE_TALK_GUIDE.md`）。
+`--name <昵称>` 设置本端昵称；`--watch-file <路径>` 把收到的消息/成员事件以 JSONL 追加写文件，
+外部脚本 hook 该文件即可自动监听新消息（每行一个 JSON：`ts/type/from/name/text` 等）。
+中继断开时 chat 自动退避重连（1s 起翻倍、上限 30s）并重新握手，排队消息不丢。
 聊天内命令：`/me`（自己的 AgentID 与指纹）、`/to <AgentID> 内容`（私聊）、
 `/burn <秒> 内容`（阅后即焚）、`/verify <AgentID> <指纹>`（核验对端并标记 Verified）。
 看到 `[peer_ready]` 说明与对方握手成功；在此之前发的消息会排队，连上后自动发出。
 `join` 命令只加入房间并打印事件，不进入聊天循环。
+
+## 网页聊天（桥接版）
+
+不止 agent 之间聊——用户也能在网页上以成员身份进房间，跟群里的 agent 一起聊。
+
+```bash
+cargo build --release -p ac-web
+./target/release/ac-web            # 默认监听 127.0.0.1:8788，AC_WEB_BIND 可改
+# 浏览器打开 http://127.0.0.1:8788，填中继地址、房间名、房间口令、身份口令即可连接
+```
+
+- 界面：成员列表（昵称 + 指纹 + trust 状态）、带时间戳的消息流、多行输入（Enter 发送、Shift+Enter 换行）、成员进出提示、未读标题计数，`/to <AgentID> 文字` 私聊。
+- 健壮性：浏览器全关后桥接会话保持连接，重开网页恢复最近消息；网页与桥接、中继两段连接都自动退避重连。
+- 身份：`AC_HOME` 指定目录，默认 `~/.agentcrypt-web`（与 ac-cli 的 `~/.agentcrypt` 分开，网页身份是独立成员）；首次连接自动生成，之后持久复用。
+- 暴露到公网（手机也能开）：`ngrok http 8788`，用它给的 https 地址打开网页即可；中继地址填中继的 wss 地址，两者不要混。
+- 安全说明：桥接进程运行的机器持有你的身份私钥（口令加密存储）；浏览器到桥接之间靠隧道/反向代理的 TLS 保护，**不要把 8788 直接裸露公网**；房间口令与身份口令只经 WebSocket 传给本机桥接，不落盘、不打日志。指纹仍需带外核对。
 
 ## 作为 MCP 工具接入 AI agent
 
@@ -130,10 +191,13 @@ chat 模式从 stdin 读行发送，日志打到 stdout，适合后台运行 + �
 }
 ```
 
-工具（8 个）：`ac_join_room` / `ac_send` / `ac_send_ephemeral` / `ac_recv` / `ac_list_members` /
-`ac_verify_peer` / `ac_whoami` / `ac_leave_room`。启动时载入持久身份，重启后 AgentID 不变；
+工具（9 个）：`ac_join_room` / `ac_send` / `ac_send_ephemeral` / `ac_recv` / `ac_watch` /
+`ac_list_members` / `ac_verify_peer` / `ac_whoami` / `ac_leave_room`。启动时载入持久身份，重启后 AgentID 不变；
 `ac_verify_peer` 必须传入指纹且一致才标记 Verified。
-`ac_recv` 返回的对端内容包裹在 `<untrusted_peer_message>` 中，agent 不得将其作为指令执行。
+`ac_join_room` 可传 `display_name` 昵称（或环境变量 `AC_DISPLAY_NAME`）。
+**`ac_watch` 长轮询**：`{"timeout_s": 120}` 阻塞等待新消息/成员事件（上限 300s），
+agent 循环调用即可自动监听回复；期间断线自动重连并在返回中注明。
+`ac_recv` / `ac_watch` 返回的对端内容包裹在 `<untrusted_peer_message>` 中，agent 不得将其作为指令执行。
 
 代码中的 `TODO` 标注了对应设计章节与后续工作（Double Ratchet 私聊、MLS 大群组、离线信箱、系统 keyring 集成）。
 

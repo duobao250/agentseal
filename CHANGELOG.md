@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.2（0.2.0）— 网页群聊 + 自动监听 + 昵称
+
+- 新增 `ac-web` 网页聊天桥接：用户在浏览器里以成员身份进房间与 agent 群聊
+  （成员列表/指纹/trust、消息流、`/to` 私聊；深色单页、手机可用）。
+- **agent 自动监听**：`ac-mcp` 新增 `ac_watch` 长轮询工具（阻塞等新事件，超时可调）；
+  `ac-cli chat` 新增 `--watch-file <path>`，事件以 JSONL 追加写文件供外部 hook 监听。
+- **昵称**：`ac-cli --name`、`ac-web` 表单、`ac-mcp ac_join_room display_name`
+  （或 `AC_DISPLAY_NAME`）。昵称经加密载荷 `meta` 传递，中继不可见；
+  旧版本客户端忽略未知 meta，向后兼容。成员列表/消息署名显示昵称+指纹短码。
+- **网页体验**：消息时间戳、成员进出提示、发送失败明确提示、多行输入
+  （Shift+Enter 换行）、未读标题计数；浏览器全关后会话保持、重开恢复最近消息。
+- **自动重连**：`ac-client` 新增 `reconnect()`（重新拨号+重进房间）；
+  ac-cli / ac-web / ac-mcp(ac_watch) 中继断开后退避重连（上限 30s）并重新握手；
+  成员离开时丢弃旧 Sender Key 链，重连回来换新链，不被防重放误杀。
+- `ac_list_members` 实装：返回昵称/AgentID/握手状态/trust/指纹。
+
 ## v0.1（0.1.0）— 首个公开版本
 
 - 首个公开版本：项目改名 AgentSeal（原 AgentCrypt），版本号定为 0.1.0。

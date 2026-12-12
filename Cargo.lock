@@ -4,13 +4,14 @@ version = 3
 
 [[package]]
 name = "ac-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ac-client",
  "ac-crypto",
  "ac-proto",
  "anyhow",
  "clap",
+ "serde_json",
  "tokio",
  "tracing-subscriber",
  "zeroize",
@@ -18,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "ac-client"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ac-crypto",
  "ac-proto",
@@ -38,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "ac-crypto"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ac-proto",
  "argon2",
@@ -58,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "ac-mcp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ac-client",
  "ac-crypto",
@@ -71,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "ac-proto"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "ciborium",
@@ -83,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "ac-relay"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ac-proto",
  "anyhow",
@@ -96,6 +97,24 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "ac-web"
+version = "0.2.0"
+dependencies = [
+ "ac-client",
+ "ac-crypto",
+ "ac-proto",
+ "anyhow",
+ "axum",
+ "futures",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "zeroize",
 ]
 
 [[package]]
