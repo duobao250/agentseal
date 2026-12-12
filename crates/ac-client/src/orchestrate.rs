@@ -44,6 +44,11 @@ impl Orchestrator {
         me.0 < peer.0
     }
 
+    /// 丢弃已离开房间成员的未完成握手（重连回来时重新发起）
+    pub fn retain_present(&mut self, present: &std::collections::HashSet<&AgentId>) {
+        self.pending.retain(|id, _| present.contains(id));
+    }
+
     pub fn start(&mut self, peer: AgentId) -> crate::Result<Option<Step>> {
         if self.pending.contains_key(&peer) {
             return Ok(None);
