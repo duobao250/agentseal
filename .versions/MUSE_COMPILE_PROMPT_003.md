@@ -1,4 +1,4 @@
-# 任务：编译 AgentCrypt v3（新增持久身份）
+# 任务：编译 AgentSeal v3（新增持久身份）
 
 基于你上次修好的 v2（handshake.rs 已合入你的修复）。本次新增：
 - `ac-crypto/src/keystore.rs`：身份私钥用口令加密存文件（Argon2id + XChaCha20-Poly1305，0600，原子写入）

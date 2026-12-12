@@ -1,17 +1,17 @@
-# 任务：编译并修复 AgentCrypt（Rust 端到端加密聊天）
+# 任务：编译并修复 AgentSeal（Rust 端到端加密聊天）
 
-你会收到一个名为 `agentcrypt` 的 Rust Cargo workspace（zip）。这是一个面向 AI agent 的端到端加密聊天系统，代码是按设计文档生成的、**从未编译过**。请在装有 Rust 工具链的机器上把它编译通过、测试跑绿。
+你会收到一个名为 `agentseal` 的 Rust Cargo workspace（zip）。这是一个面向 AI agent 的端到端加密聊天系统，代码是按设计文档生成的、**从未编译过**。请在装有 Rust 工具链的机器上把它编译通过、测试跑绿。
 
 ## 环境准备
 ```bash
 # 需要 Rust stable 1.80+
 rustup update stable
-unzip agentcrypt.zip && cd agentcrypt
+unzip agentseal.zip && cd agentseal
 ```
 
 ## 步骤
 1. `cargo build --workspace 2>&1 | tee build.log`
-2. 逐条修复编译错误。**只做让代码编译通过所必需的最小改动**，不要改动加密算法、协议语义、消息顺序或安全检查逻辑（这些见 `AgentCrypt设计文档.md`，是有意为之）。
+2. 逐条修复编译错误。**只做让代码编译通过所必需的最小改动**，不要改动加密算法、协议语义、消息顺序或安全检查逻辑（这些见 `AgentSeal设计文档.md`，是有意为之）。
 3. `cargo test --workspace` —— 必须全部通过，重点是：
    - `ac-crypto` 的 `handshake_tests::full_handshake_and_sender_key`（两两握手 + 身份互验 + Sender Key 交换）
    - `ac-client` 的集成测试 `e2e::two_agents_handshake_and_chat`（两个 agent 经中继完成握手并收发一条加密消息）

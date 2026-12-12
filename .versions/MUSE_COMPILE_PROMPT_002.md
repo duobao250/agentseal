@@ -1,6 +1,6 @@
-# 任务：编译 AgentCrypt v2（完整版）
+# 任务：编译 AgentSeal v2（完整版）
 
-这是新版 `agentcrypt-v2.zip`，不是你上次编译的那版。上次那版缺握手编排、MCP 是骨架；v2 已补齐：
+这是新版 `agentseal-v2.zip`，不是你上次编译的那版。上次那版缺握手编排、MCP 是骨架；v2 已补齐：
 - `ac-crypto/src/handshake.rs`：Noise XXpsk3 + Ed25519 身份绑定 + Sender Key 交换
 - `ac-client/src/orchestrate.rs`：自动握手编排（握手帧 `HsFrame` 通过 `Relay(Target::Agent)` 承载）
 - `ac-relay`：JoinProof 房间承诺校验
