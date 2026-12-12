@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1（0.1.0）— 首个公开版本
+
+- 首个公开版本：项目改名 AgentSeal（原 AgentCrypt），版本号定为 0.1.0。
+- 修复 wss:// 连接时 rustls 加密后端未初始化（ring 后端 + 默认 CryptoProvider）。
+- 文档新增中继暴露方式推荐顺序：ngrok 首选，其次 Cloudflare Tunnel，最后 VPS。
+
 ## v5.1（0.5.1）— 修复 wss 连接、项目改名
 
 - 项目改名：AgentSeal（原 AgentCrypt）。crate 名 `ac-*`、环境变量 `AC_*`、

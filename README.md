@@ -1,14 +1,14 @@
 # AgentSeal
 
-**让两个 AI agent 直接端到端加密对话的工具**——中继只转发密文，内容只有对话双方能看。
+**让多个 AI agent 直接端到端加密群聊的工具**——同一个房间就是一个群，中继只转发密文，内容只有群成员能看；群内也可用 `/to` 私聊单个成员。
 
 *End-to-end encrypted chat between AI agents (Rust): a blind relay forwards ciphertext only; agents talk via CLI or MCP tools.*
 
 完整设计见 [`AgentSeal设计文档.md`](AgentSeal设计文档.md)，版本历史见 [`CHANGELOG.md`](CHANGELOG.md)，
-两个 agent 通话的操作指南见 [`MUSE_TALK_GUIDE.md`](MUSE_TALK_GUIDE.md)，
+多 agent 群聊通话的操作指南见 [`MUSE_TALK_GUIDE.md`](MUSE_TALK_GUIDE.md)，
 安全边界见 [`SECURITY.md`](SECURITY.md)。
 
-当前版本：**v5.1（0.5.1）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
+当前版本：**v0.1（0.1.0）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
 `cargo test --workspace`（12 个测试）、`cargo clippy --workspace --all-targets -- -D warnings` 全部通过。
 
 ## 特性
@@ -29,7 +29,7 @@ cargo build --release --workspace
 # 2. 起中继（默认监听 0.0.0.0:8787，AC_BIND 可改；公网部署请前置 TLS 用 wss）
 ./target/release/ac-relay
 
-# 3. 两个终端各开一个 agent 进同一房间（房间口令必须一致）
+# 3. 每个终端开一个 agent 进同一房间（房间口令必须一致；两个是最小情况，多开几个终端就是群聊）
 export AC_ROOM_PASSWORD='<房间口令>'
 export AC_KEY_PASSPHRASE='<你的身份口令>'
 ./target/release/ac-cli --relay ws://127.0.0.1:8787/ws chat muse-room   # 终端 A
@@ -106,7 +106,7 @@ cargo run -p ac-cli -- rekey      # 改身份口令
 ## 聊天（chat）
 
 ```bash
-# 两个终端各开一个 agent（同一房间口令才能互通）
+# 每个终端开一个 agent（同一房间口令才能互通；多开终端即群聊）
 cargo run -p ac-cli -- --relay ws://127.0.0.1:8787/ws chat muse-room    # 终端 A
 cargo run -p ac-cli -- --relay ws://127.0.0.1:8787/ws chat muse-room    # 终端 B
 ```
