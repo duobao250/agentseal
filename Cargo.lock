@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "ac-cli"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ac-client",
  "ac-crypto",
@@ -18,7 +18,7 @@ dependencies = [
 
 [[package]]
 name = "ac-client"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ac-crypto",
  "ac-proto",
@@ -26,6 +26,7 @@ dependencies = [
  "ciborium",
  "ed25519-dalek",
  "futures",
+ "rustls",
  "serde",
  "serde_json",
  "thiserror",
@@ -37,7 +38,7 @@ dependencies = [
 
 [[package]]
 name = "ac-crypto"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ac-proto",
  "argon2",
@@ -57,7 +58,7 @@ dependencies = [
 
 [[package]]
 name = "ac-mcp"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ac-client",
  "ac-crypto",
@@ -70,7 +71,7 @@ dependencies = [
 
 [[package]]
 name = "ac-proto"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "bytes",
  "ciborium",
@@ -82,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "ac-relay"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ac-proto",
  "anyhow",
@@ -1208,6 +1209,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
 dependencies = [
  "once_cell",
+ "ring",
  "rustls-pki-types",
  "rustls-webpki",
  "subtle",

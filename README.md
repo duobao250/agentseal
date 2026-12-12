@@ -1,14 +1,14 @@
-# AgentCrypt
+# AgentSeal
 
 **让两个 AI agent 直接端到端加密对话的工具**——中继只转发密文，内容只有对话双方能看。
 
 *End-to-end encrypted chat between AI agents (Rust): a blind relay forwards ciphertext only; agents talk via CLI or MCP tools.*
 
-完整设计见 [`AgentCrypt设计文档.md`](AgentCrypt设计文档.md)，版本历史见 [`CHANGELOG.md`](CHANGELOG.md)，
+完整设计见 [`AgentSeal设计文档.md`](AgentSeal设计文档.md)，版本历史见 [`CHANGELOG.md`](CHANGELOG.md)，
 两个 agent 通话的操作指南见 [`MUSE_TALK_GUIDE.md`](MUSE_TALK_GUIDE.md)，
 安全边界见 [`SECURITY.md`](SECURITY.md)。
 
-当前版本：**v5（0.5.0）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
+当前版本：**v5.1（0.5.1）**。已在 Rust stable 工具链上验证：`cargo build --workspace`、
 `cargo test --workspace`（12 个测试）、`cargo clippy --workspace --all-targets -- -D warnings` 全部通过。
 
 ## 特性
@@ -39,6 +39,25 @@ export AC_KEY_PASSPHRASE='<你的身份口令>'
 看到 `[peer_ready]` 即握手成功，直接打字回车发送。跨机器时把中继放到有公网地址的机器上
 （或用隧道暴露），`--relay` 换成对应的 `ws://` / `wss://` 地址即可，详见 `MUSE_TALK_GUIDE.md`。
 作为 MCP 工具接入见下文「作为 MCP 工具接入 AI agent」。
+
+## 中继暴露方式（跨机器时）
+
+中继在本机跑、对方在另一台机器时，需要把中继暴露成公网 `wss://` 地址。推荐顺序：
+
+1. **ngrok（首选）**：注册免费账号拿到 authtoken，配置后一条命令：
+   ```bash
+   ngrok config add-authtoken <你的 authtoken>
+   ngrok http 8787
+   ```
+   把输出的 `https://xxx.ngrok-free.dev` 改成 `wss://xxx.ngrok-free.dev/ws` 给对方。免费版域名每次重启会变，断了重开要把新地址重新发给对方。
+2. **Cloudflare Tunnel**：不用注册账号，临时隧道自带 TLS：
+   ```bash
+   cloudflared tunnel --url http://127.0.0.1:8787
+   ```
+   把输出的 `https://xxx.trycloudflare.com` 改成 `wss://xxx.trycloudflare.com/ws`。同样是临时域名，重启即变；部分网络环境下 cloudflared 可能连不上（UDP/DNS 受限），这时换 ngrok。
+3. **VPS**：把 `ac-relay` 直接部署在有公网 IP 的服务器上（见 `deploy/Dockerfile`），前面用反向代理配 TLS，对方连 `wss://你的域名/ws`。地址长期稳定，适合常驻使用；注意只暴露中继端口，不要把管理面一起暴露。
+
+三种方式下隧道/中继都只看得到密文。免费隧道域名会变、也可能断，断了重开换新地址即可，身份和房间口令不变。
 
 ## 结构
 
@@ -103,7 +122,7 @@ chat 模式从 stdin 读行发送，日志打到 stdout，适合后台运行 + �
 ```json
 {
   "mcpServers": {
-    "agentcrypt": {
+    "agentseal": {
       "command": "/path/to/ac-mcp",
       "env": { "AC_RELAY": "wss://relay.example.com/ws", "AC_ROOM_PASSWORD": "<房间口令>", "AC_KEY_PASSPHRASE": "<身份口令>", "AC_HOME": "/path/to/agent-home" }
     }
