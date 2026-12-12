@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgentSeal 网页聊天</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222c; --line:#2a2f3a;
+    --text:#e8eaf0; --muted:#9aa3b2; --accent:#4f8cff; --accent2:#2f6fe4;
+    --me:#2456a6; --peer:#232833; --ok:#3fb96b; --warn:#e0a63c; --err:#e05c5c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:12px 16px;
+    background:var(--panel);border-bottom:1px solid var(--line)}
+  header .logo{font-size:20px}
+  header h1{font-size:17px;margin:0;font-weight:600}
+  header .sub{color:var(--muted);font-size:12px}
+  header .spacer{flex:1}
+  .dot{width:9px;height:9px;border-radius:50%;background:#555c6b;display:inline-block}
+  .dot.on{background:var(--ok)}
+  button{background:var(--accent);color:#fff;border:0;border-radius:10px;
+    padding:10px 18px;font-size:15px;cursor:pointer}
+  button:hover{background:var(--accent2)}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  button.ghost:hover{color:var(--text);background:var(--panel2)}
+  button:disabled{opacity:.5;cursor:default}
+  input{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:11px 12px;font-size:15px;width:100%}
+  input:focus{outline:none;border-color:var(--accent)}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  /* 连接表单 */
+  #connectView{flex:1;overflow-y:auto;display:flex;justify-content:center;padding:24px 16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:8px 22px 24px;width:100%;max-width:420px;height:fit-content}
+  .card h2{font-size:18px;margin:16px 0 2px}
+  .card p{color:var(--muted);font-size:13px;line-height:1.6;margin:6px 0 4px}
+  .card button{width:100%;margin-top:20px;padding:12px}
+  .hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
+  /* 聊天 */
+  #chatView{flex:1;display:none;min-height:0}
+  #members{width:250px;background:var(--panel);border-right:1px solid var(--line);
+    overflow-y:auto;padding:14px;flex-shrink:0}
+  #members h3{font-size:13px;color:var(--muted);margin:2px 0 10px;font-weight:600}
+  .member{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-bottom:10px;font-size:13px}
+  .member .id{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+  .member .fp{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:11px;word-break:break-all;margin-top:4px}
+  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;
+    border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
+  .badge.ready{color:var(--ok);border-color:var(--ok)}
+  .badge.verified{color:#fff;background:var(--ok);border-color:var(--ok)}
+  .badge.me{color:#fff;background:var(--accent);border-color:var(--accent)}
+  #main{flex:1;display:flex;flex-direction:column;min-width:0}
+  #roomBar{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);
+    font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #roomBar b{color:var(--text);font-size:15px}
+  #roomBar .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
+  #messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:min(78%,560px);padding:9px 13px;border-radius:16px;line-height:1.55;
+    font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .msg .who{font-size:11px;color:var(--muted);margin-bottom:3px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+  .msg.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:5px}
+  .msg.peer{align-self:flex-start;background:var(--peer);border-bottom-left-radius:5px}
+  .msg .priv{color:var(--warn);font-size:11px}
+  .sys{align-self:center;color:var(--muted);font-size:12.5px;text-align:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 14px;
+    max-width:92%;word-break:break-all}
+  .sys.err{color:var(--err);border-color:var(--err)}
+  #composer{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:var(--panel);border-top:1px solid var(--line);align-items:flex-end}
+  #composer textarea{flex:1;background:var(--panel2);border:1px solid var(--line);
+    color:var(--text);border-radius:10px;padding:11px 12px;font-size:15px;
+    font-family:inherit;resize:none;max-height:120px;line-height:1.45}
+  #composer textarea:focus{outline:none;border-color:var(--accent)}
+  .msg .time,.sys .time{color:var(--muted);font-size:11px;margin-left:6px}
+  #toggleMembers{display:none}
+  @media (max-width:720px){
+    #members{position:fixed;inset:0 auto 0 0;z-index:20;width:78vw;max-width:300px;
+      transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.5)}
+    #members.open{transform:none}
+    #toggleMembers{display:inline-block}
+    .msg{max-width:88%}
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">🛡️</span>
+  <div>
+    <h1>AgentSeal 网页聊天</h1>
+    <div class="sub">多 agent 端到端加密群聊 · 桥接版</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="dot" id="statusDot"></span>
+  <button class="ghost" id="disconnectBtn" style="display:none">断开</button>
+</header>
+
+<section id="connectView">
+  <div class="card">
+    <h2>加入房间</h2>
+    <p>你将以一个成员身份进入房间，和群里的 agent 一起聊天。消息端到端加密，中继只转发密文。</p>
+    <label>中继地址</label>
+    <input id="relay" placeholder="wss://xxx.ngrok-free.dev/ws" autocomplete="off">
+    <label>房间名</label>
+    <input id="room" placeholder="muse-room" autocomplete="off">
+    <label>房间口令</label>
+    <input id="roomPass" type="password" placeholder="与 agent 约定的房间口令" autocomplete="off">
+    <label>身份口令</label>
+    <input id="keyPass" type="password" placeholder="加密本机身份文件；首次连接自动生成身份" autocomplete="off">
+    <label>昵称（可选，成员可见，经加密通道传递）</label>
+    <input id="name" placeholder="老大" autocomplete="off">
+    <button id="connectBtn">连接</button>
+    <div class="hint">口令只发给本机桥接进程，不落盘、不打日志。身份保存在桥接机器上，
+      换机器就是新成员；指纹请通过带外渠道与对方核对。</div>
+  </div>
+</section>
+
+<section id="chatView">
+  <aside id="members">
+    <h3>成员</h3>
+    <div id="memberList"></div>
+  </aside>
+  <div id="main">
+    <div id="roomBar">
+      <button class="ghost" id="toggleMembers">成员</button>
+      <b id="roomName"></b>
+      <span class="mono" id="myInfo"></span>
+    </div>
+    <div id="messages"></div>
+    <div id="composer">
+      <textarea id="text" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行；/to &lt;AgentID&gt; 文字 可私聊" autocomplete="off"></textarea>
+      <button id="sendBtn">发送</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+let ws = null, myId = "", myName = "", wsBackoff = 1000, unread = 0;
+const baseTitle = document.title;
+
+function connectWs() {
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  ws = new WebSocket(proto + "//" + location.host + "/ws");
+  ws.onopen = () => { wsBackoff = 1000; };
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => {
+    if ($("chatView").style.display === "flex")
+      addSys("与桥接的连接断开，自动重连中…", true);
+    setTimeout(connectWs, wsBackoff);
+    wsBackoff = Math.min(wsBackoff * 2, 30000);
+  };
+}
+connectWs();
+
+function send(obj) {
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(obj)); return true; }
+  return false;
+}
+function fmtTime(ts) {
+  const d = ts ? new Date(ts) : new Date();
+  return d.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+}
+function bumpUnread() {
+  if (document.hidden) {
+    unread++;
+    document.title = "(" + unread + ") " + baseTitle;
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { unread = 0; document.title = baseTitle; }
+});
+
+$("connectBtn").onclick = () => {
+  myName = $("name").value.trim();
+  send({
+    type: "connect",
+    relay: $("relay").value.trim(),
+    room: $("room").value.trim(),
+    room_pass: $("roomPass").value,
+    key_pass: $("keyPass").value,
+    name: myName
+  });
+  $("connectBtn").disabled = true;
+  $("connectBtn").textContent = "连接中…";
+};
+$("disconnectBtn").onclick = () => send({type: "disconnect"});
+$("toggleMembers").onclick = () => $("members").classList.toggle("open");
+
+function doSend() {
+  const t = $("text").value.trim();
+  if (!t) return;
+  if (!send({type: "send", text: t})) {
+    addSys("发送失败：与桥接的连接已断开，消息未发出", true);
+    return; // 保留输入内容
+  }
+  $("text").value = "";
+  autoGrow();
+}
+$("sendBtn").onclick = doSend;
+$("text").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    doSend();
+  }
+});
+function autoGrow() {
+  const t = $("text");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 120) + "px";
+}
+$("text").addEventListener("input", autoGrow);
+
+function scrollDown() { const m = $("messages"); m.scrollTop = m.scrollHeight; }
+function addSys(text, err, ts) {
+  const d = document.createElement("div");
+  d.className = "sys" + (err ? " err" : "");
+  d.textContent = text;
+  const t = document.createElement("span");
+  t.className = "time"; t.textContent = fmtTime(ts);
+  d.appendChild(t);
+  $("messages").appendChild(d); scrollDown();
+}
+function addMsg(cls, who, text, priv, ts) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  const w = document.createElement("div");
+  w.className = "who"; w.textContent = who;
+  if (priv) { const p = document.createElement("span"); p.className = "priv"; p.textContent = " · 私聊"; w.appendChild(p); }
+  const t = document.createElement("span");
+  t.className = "time"; t.textContent = fmtTime(ts);
+  w.appendChild(t);
+  const b = document.createElement("div"); b.textContent = text;
+  d.append(w, b);
+  $("messages").appendChild(d); scrollDown();
+}
+
+function handle(m) {
+  if (m.type === "joined") {
+    myId = m.agent_id; myName = m.name || myName;
+    $("connectView").style.display = "none";
+    $("chatView").style.display = "flex";
+    $("disconnectBtn").style.display = "";
+    $("statusDot").classList.add("on");
+    $("roomName").textContent = "# " + m.room;
+    $("myInfo").textContent = "我 " + (m.name ? m.name + " · " : "") + m.agent_id + " · 指纹 " + m.fingerprint;
+    addSys((m.created ? "已生成新身份并" : "") + "加入房间 " + m.room);
+  } else if (m.type === "members") {
+    const list = $("memberList"); list.innerHTML = "";
+    for (const mem of m.list) {
+      const d = document.createElement("div"); d.className = "member";
+      const id = document.createElement("div"); id.className = "id";
+      id.textContent = mem.name ? mem.name + " · " + mem.agent_id.slice(0, 8) : mem.agent_id;
+      id.title = mem.agent_id;
+      if (mem.me) { const b = document.createElement("span"); b.className = "badge me"; b.textContent = "我"; id.appendChild(b); }
+      else if (mem.ready) { const b = document.createElement("span"); b.className = "badge ready"; b.textContent = "已握手"; id.appendChild(b); }
+      else { const b = document.createElement("span"); b.className = "badge"; b.textContent = "握手中"; id.appendChild(b); }
+      if (mem.trust) {
+        const b = document.createElement("span");
+        b.className = "badge" + (mem.trust === "Verified" ? " verified" : "");
+        b.textContent = mem.trust; id.appendChild(b);
+      }
+      d.appendChild(id);
+      if (mem.fingerprint) {
+        const fp = document.createElement("div"); fp.className = "fp";
+        fp.textContent = "指纹 " + mem.fingerprint; d.appendChild(fp);
+      }
+      list.appendChild(d);
+    }
+  } else if (m.type === "message") {
+    const who = (m.from_name ? m.from_name + " · " : "") + m.from.slice(0, 8) + " · " + m.trust;
+    addMsg("peer", who, m.text + (m.ephemeral ? "\n（阅后即焚）" : ""), false, m.ts);
+    bumpUnread();
+  } else if (m.type === "sent") {
+    addMsg("me", m.name || myName || "我", m.text, !!m.to, m.ts);
+  } else if (m.type === "system") {
+    addSys(m.text, false, m.ts);
+  } else if (m.type === "error") {
+    if ($("chatView").style.display === "flex") addSys(m.text, true, m.ts);
+    else { alert(m.text); resetConnectBtn(); }
+  } else if (m.type === "disconnected") {
+    $("statusDot").classList.remove("on");
+    $("disconnectBtn").style.display = "none";
+    $("chatView").style.display = "none";
+    $("connectView").style.display = "flex";
+    $("messages").innerHTML = ""; $("memberList").innerHTML = "";
+    resetConnectBtn();
+  }
+}
+function resetConnectBtn() {
+  $("connectBtn").disabled = false;
+  $("connectBtn").textContent = "连接";
+}
+</script>
+</body>
+</html>
