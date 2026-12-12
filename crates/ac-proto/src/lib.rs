@@ -4,7 +4,7 @@ use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-pub const PROTOCOL_VERSION: u16 = 1;
+pub const PROTOCOL_VERSION: u16 = 2;
 pub type RoomId = [u8; 16];
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -36,6 +36,10 @@ pub enum Frame {
         version: u16,
         agent_id: AgentId,
         caps: Vec<Cap>,
+        /// Ed25519 身份公钥（协议 v2）：中继校验 AgentID == hash(公钥)。
+        /// 旧客户端不带此字段（None），中继回 426 提示升级。
+        #[serde(default)]
+        pubkey: Option<[u8; 32]>,
     },
     Challenge {
         nonce: [u8; 32],
@@ -43,6 +47,9 @@ pub enum Frame {
     Join {
         room_id: RoomId,
         proof: [u8; 32],
+        /// 对 challenge ‖ room_id ‖ proof(commit) 的 Ed25519 签名（协议 v2）
+        #[serde(with = "sig_serde")]
+        sig: [u8; 64],
     },
     Leave {
         room_id: RoomId,
