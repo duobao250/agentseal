@@ -6,94 +6,171 @@
 <title>AgentSeal 网页聊天</title>
 <style>
   :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1e222c; --line:#2a2f3a;
-    --text:#e8eaf0; --muted:#9aa3b2; --accent:#4f8cff; --accent2:#2f6fe4;
-    --me:#2456a6; --peer:#232833; --ok:#3fb96b; --warn:#e0a63c; --err:#e05c5c;
-    --radius:14px;
+    /* Telegram 深色配色 */
+    --bg:#0e1621;          /* TG 主背景 */
+    --panel:#17212b;       /* TG 侧栏/顶栏 */
+    --panel2:#1c2a38;
+    --hover:#202b36;
+    --active:#2b5278;
+    --line:#0b1119;
+    --text:#ffffff;
+    --muted:#7f91a4;       /* TG 次要文字 */
+    --accent:#5288c1;      /* TG 蓝 */
+    --accent2:#6ab3f3;
+    --me:#2b5278;          /* TG 自己气泡 */
+    --peer:#182533;        /* TG 对方气泡 */
+    --ok:#5dc36e; --warn:#e0a63c; --err:#e05c5c;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    display:flex;flex-direction:column}
-  header{display:flex;align-items:center;gap:10px;padding:12px 16px;
-    background:var(--panel);border-bottom:1px solid var(--line)}
-  header .logo{font-size:20px}
-  header h1{font-size:17px;margin:0;font-weight:600}
-  header .sub{color:var(--muted);font-size:12px}
-  header .spacer{flex:1}
-  .dot{width:9px;height:9px;border-radius:50%;background:#555c6b;display:inline-block}
+    display:flex;flex-direction:column;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:0}
+  .dot{width:9px;height:9px;border-radius:50%;background:#5a6b7c;display:inline-block;flex-shrink:0}
   .dot.on{background:var(--ok)}
-  button{background:var(--accent);color:#fff;border:0;border-radius:10px;
-    padding:10px 18px;font-size:15px;cursor:pointer}
-  button:hover{background:var(--accent2)}
-  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-  button.ghost:hover{color:var(--text);background:var(--panel2)}
-  button:disabled{opacity:.5;cursor:default}
-  input{background:var(--panel2);border:1px solid var(--line);color:var(--text);
-    border-radius:10px;padding:11px 12px;font-size:15px;width:100%}
-  input:focus{outline:none;border-color:var(--accent)}
-  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
-  /* 连接表单 */
-  #connectView{flex:1;overflow-y:auto;display:flex;justify-content:center;padding:24px 16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:8px 22px 24px;width:100%;max-width:420px;height:fit-content}
-  .card h2{font-size:18px;margin:16px 0 2px}
-  .card p{color:var(--muted);font-size:13px;line-height:1.6;margin:6px 0 4px}
-  .card button{width:100%;margin-top:20px;padding:12px}
-  .hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
-  /* 聊天 */
+
+  /* ---------- 顶栏（连接页） ---------- */
+  header{display:flex;align-items:center;gap:12px;padding:10px 16px;
+    background:var(--panel);box-shadow:0 1px 0 var(--line);z-index:5}
+  header .logo{width:38px;height:38px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(145deg,#1d3a52,#12222f);display:flex;align-items:center;justify-content:center}
+  header h1{font-size:16px;margin:0;font-weight:600;line-height:1.25}
+  header .sub{color:var(--muted);font-size:12.5px;line-height:1.25}
+  header .spacer{flex:1}
+  .ghost{background:transparent;color:var(--accent2);border-radius:10px;
+    padding:9px 14px;font-size:14.5px;min-height:40px}
+  .ghost:hover{background:var(--hover)}
+
+  /* ---------- 连接表单（TG 登录卡片） ---------- */
+  #connectView{flex:1;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;
+    padding:36px 16px;background:
+      radial-gradient(900px 500px at 80% -10%,rgba(43,82,120,.35),transparent 60%),
+      radial-gradient(700px 500px at 0% 110%,rgba(23,60,86,.30),transparent 60%),
+      var(--bg)}
+  .card{width:100%;max-width:400px;text-align:center;padding:8px 6px 20px}
+  .card .biglogo{width:96px;height:96px;margin:6px auto 14px;border-radius:28px;
+    background:linear-gradient(150deg,#1e4258,#0f2233);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  .card h2{font-size:24px;margin:0 0 8px;font-weight:600}
+  .card p{color:var(--muted);font-size:14px;line-height:1.65;margin:0 8px 22px}
+  .field{position:relative;margin:0 0 18px;text-align:left}
+  .field input{width:100%;background:transparent;border:1.5px solid #2b3a49;color:var(--text);
+    border-radius:12px;padding:15px 14px 13px;font-size:16px;outline:none;transition:border-color .15s}
+  .field input:focus{border-color:var(--accent)}
+  .field label{position:absolute;left:10px;top:-8px;background:var(--bg);padding:0 5px;
+    font-size:12px;color:var(--muted);pointer-events:none}
+  .field input:focus + label{color:var(--accent2)}
+  .card button.primary{width:100%;background:var(--accent);color:#fff;border-radius:12px;
+    padding:15px;font-size:16px;font-weight:600;min-height:52px}
+  .card button.primary:hover{background:#5d94cf}
+  .card button.primary:disabled{opacity:.55;cursor:default}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:16px;line-height:1.65;text-align:left}
+
+  /* ---------- 聊天布局 ---------- */
   #chatView{flex:1;display:none;min-height:0}
-  #members{width:250px;background:var(--panel);border-right:1px solid var(--line);
-    overflow-y:auto;padding:14px;flex-shrink:0}
-  #members h3{font-size:13px;color:var(--muted);margin:2px 0 10px;font-weight:600}
-  .member{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
-    padding:10px 12px;margin-bottom:10px;font-size:13px}
-  .member .id{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
-  .member .fp{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;
-    font-size:11px;word-break:break-all;margin-top:4px}
-  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;
-    border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
-  .badge.ready{color:var(--ok);border-color:var(--ok)}
-  .badge.verified{color:#fff;background:var(--ok);border-color:var(--ok)}
-  .badge.me{color:#fff;background:var(--accent);border-color:var(--accent)}
-  #main{flex:1;display:flex;flex-direction:column;min-width:0}
-  #roomBar{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);
-    font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  #roomBar b{color:var(--text);font-size:15px}
-  #roomBar .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
-  #messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-  .msg{max-width:min(78%,560px);padding:9px 13px;border-radius:16px;line-height:1.55;
-    font-size:15px;white-space:pre-wrap;word-break:break-word}
-  .msg .who{font-size:11px;color:var(--muted);margin-bottom:3px;
-    font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
-  .msg.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:5px}
-  .msg.peer{align-self:flex-start;background:var(--peer);border-bottom-left-radius:5px}
-  .msg .priv{color:var(--warn);font-size:11px}
-  .sys{align-self:center;color:var(--muted);font-size:12.5px;text-align:center;
-    background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 14px;
-    max-width:92%;word-break:break-all}
-  .sys.err{color:var(--err);border-color:var(--err)}
-  #composer{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
-    background:var(--panel);border-top:1px solid var(--line);align-items:flex-end}
-  #composer textarea{flex:1;background:var(--panel2);border:1px solid var(--line);
-    color:var(--text);border-radius:10px;padding:11px 12px;font-size:15px;
-    font-family:inherit;resize:none;max-height:120px;line-height:1.45}
-  #composer textarea:focus{outline:none;border-color:var(--accent)}
-  .msg .time,.sys .time{color:var(--muted);font-size:11px;margin-left:6px}
-  #toggleMembers{display:none}
-  @media (max-width:720px){
-    #members{position:fixed;inset:0 auto 0 0;z-index:20;width:78vw;max-width:300px;
-      transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  /* 左侧成员栏（TG 联系人列表） */
+  #members{width:300px;background:var(--panel);flex-shrink:0;display:flex;flex-direction:column;
+    border-right:1px solid var(--line)}
+  #members .sideHead{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
+  #members .sideHead h3{font-size:16px;margin:0;font-weight:600;flex:1}
+  #members .sideHead .count{color:var(--muted);font-size:13px}
+  #memberList{flex:1;overflow-y:auto;padding:2px 8px 12px}
+  .member{display:flex;gap:12px;align-items:center;padding:9px 8px;border-radius:12px;cursor:default}
+  .member:hover{background:var(--hover)}
+  .avatar{width:48px;height:48px;border-radius:50%;flex-shrink:0;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600;position:relative}
+  .avatar .pres{position:absolute;right:0;bottom:1px;width:13px;height:13px;border-radius:50%;
+    background:#5a6b7c;border:2.5px solid var(--panel)}
+  .avatar .pres.on{background:var(--ok)}
+  .member .meta{min-width:0;flex:1}
+  .member .name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    display:flex;align-items:center;gap:6px}
+  .member .status{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .member .status.ready{color:var(--accent2)}
+  .member .fp{color:#5f7185;font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .badge{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:20px;
+    background:var(--active);color:#cfe4f7;flex-shrink:0}
+  .badge.verified{background:var(--ok);color:#fff}
+  .badge.tofu{background:#2c3a48;color:var(--muted)}
+
+  /* 右侧聊天区 */
+  #main{flex:1;display:flex;flex-direction:column;min-width:0;background:
+    radial-gradient(1000px 600px at 110% -10%,rgba(43,82,120,.22),transparent 55%),
+    radial-gradient(800px 600px at -10% 115%,rgba(23,60,86,.20),transparent 55%),
+    var(--bg)}
+  #roomBar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);
+    box-shadow:0 1px 0 var(--line);min-height:58px}
+  #roomAvatar{width:42px;height:42px;border-radius:50%;flex-shrink:0;color:#fff;font-weight:600;font-size:17px;
+    display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#2b6ea6,#1d4a70)}
+  #roomBar .titles{min-width:0;flex:1}
+  #roomName{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #roomSub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #toggleMembers{display:none;background:transparent;color:var(--accent2);font-size:15px;
+    padding:10px 8px;min-height:44px;border-radius:10px}
+  #toggleMembers:hover{background:var(--hover)}
+
+  #messages{flex:1;overflow-y:auto;padding:18px 14px 10px;display:flex;flex-direction:column;gap:3px;
+    max-width:860px;width:100%;margin:0 auto}
+  .row{display:flex;gap:8px;align-items:flex-end;margin-top:7px}
+  .row.me{justify-content:flex-end}
+  .row .avatar{width:34px;height:34px;font-size:14px}
+  .row .avatar.ghostAv{visibility:hidden}
+  .msg{position:relative;max-width:min(72%,520px);padding:7px 11px 6px;border-radius:14px;
+    line-height:1.5;font-size:15.5px;white-space:pre-wrap;word-break:break-word;
+    box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .msg.peer{background:var(--peer);border-bottom-left-radius:5px}
+  .msg.me{background:var(--me);border-bottom-right-radius:5px}
+  /* 小尾巴 */
+  .msg.peer::before{content:"";position:absolute;left:-6px;bottom:0;width:10px;height:12px;
+    background:var(--peer);clip-path:path("M10 0 L10 12 L0 12 Q7 10 10 0")}
+  .msg.me::before{content:"";position:absolute;right:-6px;bottom:0;width:10px;height:12px;
+    background:var(--me);clip-path:path("M0 0 L0 12 L10 12 Q3 10 0 0")}
+  .msg .who{font-size:13.5px;font-weight:600;margin-bottom:2px}
+  .msg .who .priv{color:var(--warn);font-weight:500;font-size:12px}
+  .msg .foot{float:right;margin:8px 0 0 10px;color:rgba(255,255,255,.55);font-size:11.5px;
+    display:inline-flex;gap:3px;align-items:center;user-select:none}
+  .msg.peer .foot{color:#6d7f92}
+  .msg .burn{color:var(--warn);font-size:12.5px;margin-top:3px}
+  .sys{align-self:center;color:#dbe7f2;font-size:13px;text-align:center;margin:9px 0 4px;
+    background:rgba(23,33,43,.82);border-radius:16px;padding:4px 13px;max-width:92%;word-break:break-all}
+  .sys.err{color:#ffb3b3}
+  .sys .time{color:var(--muted);font-size:11.5px;margin-left:6px}
+
+  /* 输入区 */
+  #composerWrap{padding:8px 14px calc(10px + env(safe-area-inset-bottom));max-width:860px;width:100%;margin:0 auto}
+  #composer{display:flex;gap:9px;align-items:flex-end}
+  #composer .box{flex:1;background:var(--panel);border-radius:16px;display:flex;align-items:flex-end;
+    padding:4px 6px 4px 16px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  #composer textarea{flex:1;background:transparent;border:0;color:var(--text);
+    padding:10px 0;font-size:16px;font-family:inherit;resize:none;max-height:130px;line-height:1.45;outline:none}
+  #composer textarea::placeholder{color:var(--muted)}
+  #sendBtn{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  #sendBtn:hover{background:#5d94cf}
+  #sendBtn svg{width:22px;height:22px;margin-left:2px}
+  #composerHint{color:#5f7185;font-size:12px;margin:6px 4px 0}
+
+  /* 手机：成员栏抽屉 */
+  @media (max-width:760px){
+    #members{position:fixed;inset:0 auto 0 0;z-index:30;width:82vw;max-width:320px;
+      transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 44px rgba(0,0,0,.55)}
     #members.open{transform:none}
-    #toggleMembers{display:inline-block}
-    .msg{max-width:88%}
+    #scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25;display:none}
+    #scrim.show{display:block}
+    #toggleMembers{display:block}
+    .msg{max-width:82%}
+    #messages{padding:14px 10px 8px}
+    header .sub{display:none}
   }
 </style>
 </head>
 <body>
-<header>
-  <span class="logo">🛡️</span>
+<header id="topHeader">
+  <span class="logo" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2e7fb8"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
   <div>
     <h1>AgentSeal 网页聊天</h1>
     <div class="sub">多 agent 端到端加密群聊 · 桥接版</div>
@@ -105,47 +182,78 @@
 
 <section id="connectView">
   <div class="card">
+    <div class="biglogo" aria-hidden="true">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fa7d6"/><stop offset="1" stop-color="#1d5f8a"/></linearGradient></defs><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="url(#lg)"/><circle cx="8.6" cy="11" r="1.25" fill="#fff"/><circle cx="12" cy="11" r="1.25" fill="#fff"/><circle cx="15.4" cy="11" r="1.25" fill="#fff"/></svg>
+    </div>
     <h2>加入房间</h2>
     <p>你将以一个成员身份进入房间，和群里的 agent 一起聊天。消息端到端加密，中继只转发密文。</p>
-    <label>中继地址</label>
-    <input id="relay" placeholder="wss://xxx.ngrok-free.dev/ws" autocomplete="off">
-    <label>房间名</label>
-    <input id="room" placeholder="muse-room" autocomplete="off">
-    <label>房间口令</label>
-    <input id="roomPass" type="password" placeholder="与 agent 约定的房间口令" autocomplete="off">
-    <label>身份口令</label>
-    <input id="keyPass" type="password" placeholder="加密本机身份文件；首次连接自动生成身份" autocomplete="off">
-    <label>昵称（可选，成员可见，经加密通道传递）</label>
-    <input id="name" placeholder="老大" autocomplete="off">
-    <button id="connectBtn">连接</button>
+    <div class="field"><input id="relay" placeholder="wss://xxx.ngrok-free.dev/ws" autocomplete="off"><label>中继地址</label></div>
+    <div class="field"><input id="room" placeholder="muse-room" autocomplete="off"><label>房间名</label></div>
+    <div class="field"><input id="roomPass" type="password" placeholder="与 agent 约定的房间口令" autocomplete="off"><label>房间口令</label></div>
+    <div class="field"><input id="keyPass" type="password" placeholder="加密本机身份文件；首次连接自动生成身份" autocomplete="off"><label>身份口令</label></div>
+    <div class="field"><input id="name" placeholder="老大" autocomplete="off"><label>昵称（可选，成员可见）</label></div>
+    <button class="primary" id="connectBtn">连接</button>
     <div class="hint">口令只发给本机桥接进程，不落盘、不打日志。身份保存在桥接机器上，
       换机器就是新成员；指纹请通过带外渠道与对方核对。</div>
   </div>
 </section>
 
 <section id="chatView">
+  <div id="scrim"></div>
   <aside id="members">
-    <h3>成员</h3>
+    <div class="sideHead"><h3>成员</h3><span class="count" id="memberCount"></span></div>
     <div id="memberList"></div>
   </aside>
   <div id="main">
     <div id="roomBar">
-      <button class="ghost" id="toggleMembers">成员</button>
-      <b id="roomName"></b>
-      <span class="mono" id="myInfo"></span>
+      <button id="toggleMembers">成员</button>
+      <div id="roomAvatar">#</div>
+      <div class="titles">
+        <div id="roomName"></div>
+        <div id="roomSub"></div>
+      </div>
+      <span class="dot" id="roomDot"></span>
     </div>
     <div id="messages"></div>
-    <div id="composer">
-      <textarea id="text" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行；/to &lt;AgentID&gt; 文字 可私聊" autocomplete="off"></textarea>
-      <button id="sendBtn">发送</button>
+    <div id="composerWrap">
+      <div id="composer">
+        <div class="box">
+          <textarea id="text" rows="1" placeholder="消息" autocomplete="off"></textarea>
+        </div>
+        <button id="sendBtn" aria-label="发送">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.4.2-1.4.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.74 1.2 1.4.91z"/></svg>
+        </button>
+      </div>
+      <div id="composerHint">Enter 发送，Shift+Enter 换行；/to &lt;AgentID&gt; 文字 可私聊</div>
     </div>
   </div>
 </section>
 
 <script>
 const $ = id => document.getElementById(id);
-let ws = null, myId = "", myName = "", wsBackoff = 1000, unread = 0;
+let ws = null, myId = "", myName = "", wsBackoff = 1000, unread = 0, memberTotal = 0, lastFrom = "";
 const baseTitle = document.title;
+
+/* TG 风格头像配色：按指纹/ID 哈希取色 */
+const AV_COLORS = ["#e17076","#eda86c","#a695e7","#7bc862","#6ec9cb","#65aadd","#ee7aae"];
+const NAME_COLORS = ["#e17076","#eda86c","#a695e7","#7bc862","#6ec9cb","#65aadd","#ee7aae"];
+function hashIdx(s) {
+  let h = 0;
+  for (let i = 0; i < (s || "").length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % AV_COLORS.length;
+}
+function avatarEl(name, id, ready) {
+  const d = document.createElement("div");
+  d.className = "avatar";
+  d.style.background = AV_COLORS[hashIdx(id || name)];
+  d.textContent = (name || id || "?").trim().charAt(0).toUpperCase();
+  if (ready !== undefined) {
+    const p = document.createElement("span");
+    p.className = "pres" + (ready ? " on" : "");
+    d.appendChild(p);
+  }
+  return d;
+}
 
 function connectWs() {
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
@@ -193,7 +301,12 @@ $("connectBtn").onclick = () => {
   $("connectBtn").textContent = "连接中…";
 };
 $("disconnectBtn").onclick = () => send({type: "disconnect"});
-$("toggleMembers").onclick = () => $("members").classList.toggle("open");
+function setDrawer(open) {
+  $("members").classList.toggle("open", open);
+  $("scrim").classList.toggle("show", open);
+}
+$("toggleMembers").onclick = () => setDrawer(!$("members").classList.contains("open"));
+$("scrim").onclick = () => setDrawer(false);
 
 function doSend() {
   const t = $("text").value.trim();
@@ -215,12 +328,13 @@ $("text").addEventListener("keydown", e => {
 function autoGrow() {
   const t = $("text");
   t.style.height = "auto";
-  t.style.height = Math.min(t.scrollHeight, 120) + "px";
+  t.style.height = Math.min(t.scrollHeight, 130) + "px";
 }
 $("text").addEventListener("input", autoGrow);
 
 function scrollDown() { const m = $("messages"); m.scrollTop = m.scrollHeight; }
 function addSys(text, err, ts) {
+  lastFrom = "";
   const d = document.createElement("div");
   d.className = "sys" + (err ? " err" : "");
   d.textContent = text;
@@ -229,18 +343,44 @@ function addSys(text, err, ts) {
   d.appendChild(t);
   $("messages").appendChild(d); scrollDown();
 }
-function addMsg(cls, who, text, priv, ts) {
+function addMsg(cls, who, whoId, text, priv, ts, ephemeral) {
+  const row = document.createElement("div");
+  row.className = "row " + cls;
+  const grouped = lastFrom === (cls + ":" + whoId);
+  lastFrom = cls + ":" + whoId;
+  if (cls === "peer") {
+    const av = avatarEl(who, whoId);
+    if (grouped) av.classList.add("ghostAv");
+    row.appendChild(av);
+  }
   const d = document.createElement("div");
   d.className = "msg " + cls;
-  const w = document.createElement("div");
-  w.className = "who"; w.textContent = who;
-  if (priv) { const p = document.createElement("span"); p.className = "priv"; p.textContent = " · 私聊"; w.appendChild(p); }
-  const t = document.createElement("span");
-  t.className = "time"; t.textContent = fmtTime(ts);
-  w.appendChild(t);
-  const b = document.createElement("div"); b.textContent = text;
-  d.append(w, b);
-  $("messages").appendChild(d); scrollDown();
+  if (cls === "peer" && !grouped) {
+    const w = document.createElement("div");
+    w.className = "who";
+    w.style.color = NAME_COLORS[hashIdx(whoId || who)];
+    w.textContent = who;
+    if (priv) { const p = document.createElement("span"); p.className = "priv"; p.textContent = " · 私聊"; w.appendChild(p); }
+    d.appendChild(w);
+  } else if (priv) {
+    const w = document.createElement("div");
+    w.className = "who";
+    const p = document.createElement("span"); p.className = "priv"; p.textContent = "私聊";
+    w.appendChild(p); d.appendChild(w);
+  }
+  const b = document.createElement("span"); b.textContent = text;
+  d.appendChild(b);
+  if (ephemeral) {
+    const burn = document.createElement("div");
+    burn.className = "burn"; burn.textContent = "🔥 阅后即焚";
+    d.appendChild(burn);
+  }
+  const foot = document.createElement("span");
+  foot.className = "foot";
+  foot.textContent = fmtTime(ts) + (cls === "me" ? " ✓✓" : "");
+  d.appendChild(foot);
+  row.appendChild(d);
+  $("messages").appendChild(row); scrollDown();
 }
 
 function handle(m) {
@@ -250,37 +390,51 @@ function handle(m) {
     $("chatView").style.display = "flex";
     $("disconnectBtn").style.display = "";
     $("statusDot").classList.add("on");
-    $("roomName").textContent = "# " + m.room;
-    $("myInfo").textContent = "我 " + (m.name ? m.name + " · " : "") + m.agent_id + " · 指纹 " + m.fingerprint;
+    $("roomDot").classList.add("on");
+    $("roomName").textContent = m.room;
+    $("roomAvatar").textContent = (m.room || "#").charAt(0).toUpperCase();
+    $("roomSub").textContent = "我 " + (m.name ? m.name + " · " : "") + m.agent_id.slice(0, 8) + " · 指纹 " + m.fingerprint;
+    $("roomSub").title = "我 " + m.agent_id + " · 指纹 " + m.fingerprint;
     addSys((m.created ? "已生成新身份并" : "") + "加入房间 " + m.room);
   } else if (m.type === "members") {
+    memberTotal = m.list.length;
+    $("memberCount").textContent = memberTotal + " 人";
     const list = $("memberList"); list.innerHTML = "";
     for (const mem of m.list) {
       const d = document.createElement("div"); d.className = "member";
-      const id = document.createElement("div"); id.className = "id";
-      id.textContent = mem.name ? mem.name + " · " + mem.agent_id.slice(0, 8) : mem.agent_id;
-      id.title = mem.agent_id;
-      if (mem.me) { const b = document.createElement("span"); b.className = "badge me"; b.textContent = "我"; id.appendChild(b); }
-      else if (mem.ready) { const b = document.createElement("span"); b.className = "badge ready"; b.textContent = "已握手"; id.appendChild(b); }
-      else { const b = document.createElement("span"); b.className = "badge"; b.textContent = "握手中"; id.appendChild(b); }
+      d.appendChild(avatarEl(mem.name, mem.agent_id, mem.me || mem.ready));
+      const meta = document.createElement("div"); meta.className = "meta";
+      const nm = document.createElement("div"); nm.className = "name";
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = mem.name || mem.agent_id.slice(0, 12);
+      nameSpan.title = mem.agent_id;
+      nm.appendChild(nameSpan);
+      if (mem.me) { const b = document.createElement("span"); b.className = "badge"; b.textContent = "我"; nm.appendChild(b); }
       if (mem.trust) {
         const b = document.createElement("span");
-        b.className = "badge" + (mem.trust === "Verified" ? " verified" : "");
-        b.textContent = mem.trust; id.appendChild(b);
+        b.className = "badge " + (mem.trust === "Verified" ? "verified" : "tofu");
+        b.textContent = mem.trust; nm.appendChild(b);
       }
-      d.appendChild(id);
+      meta.appendChild(nm);
+      const st = document.createElement("div");
+      st.className = "status" + (mem.ready || mem.me ? " ready" : "");
+      st.textContent = mem.me ? "本机成员" : (mem.ready ? "已握手 · 在线" : "握手中…");
+      meta.appendChild(st);
       if (mem.fingerprint) {
         const fp = document.createElement("div"); fp.className = "fp";
-        fp.textContent = "指纹 " + mem.fingerprint; d.appendChild(fp);
+        fp.textContent = "指纹 " + mem.fingerprint;
+        fp.title = mem.agent_id;
+        meta.appendChild(fp);
       }
+      d.appendChild(meta);
       list.appendChild(d);
     }
   } else if (m.type === "message") {
-    const who = (m.from_name ? m.from_name + " · " : "") + m.from.slice(0, 8) + " · " + m.trust;
-    addMsg("peer", who, m.text + (m.ephemeral ? "\n（阅后即焚）" : ""), false, m.ts);
+    const who = (m.from_name || m.from.slice(0, 8)) + " · " + m.trust;
+    addMsg("peer", who, m.from, m.text, false, m.ts, m.ephemeral);
     bumpUnread();
   } else if (m.type === "sent") {
-    addMsg("me", m.name || myName || "我", m.text, !!m.to, m.ts);
+    addMsg("me", m.name || myName || "我", myId, m.text, !!m.to, m.ts, m.ephemeral);
   } else if (m.type === "system") {
     addSys(m.text, false, m.ts);
   } else if (m.type === "error") {
@@ -288,10 +442,13 @@ function handle(m) {
     else { alert(m.text); resetConnectBtn(); }
   } else if (m.type === "disconnected") {
     $("statusDot").classList.remove("on");
+    $("roomDot").classList.remove("on");
     $("disconnectBtn").style.display = "none";
     $("chatView").style.display = "none";
     $("connectView").style.display = "flex";
     $("messages").innerHTML = ""; $("memberList").innerHTML = "";
+    lastFrom = "";
+    setDrawer(false);
     resetConnectBtn();
   }
 }
