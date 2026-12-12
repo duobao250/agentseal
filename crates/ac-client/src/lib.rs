@@ -147,8 +147,9 @@ impl Client {
     #[allow(deprecated)] // ring provider: no post-quantum support, accepted tradeoff
     async fn dial(
         url: &str,
-        agent_id: &AgentId,
+        identity: &Identity,
     ) -> Result<(mpsc::Sender<Frame>, mpsc::Receiver<Frame>, [u8; 32])> {
+        let agent_id = identity.agent_id();
         let _ = rustls::crypto::ring::default_provider().install_default();
         let (ws, _) = tokio_tungstenite::connect_async(url).await?;
         let (mut sink, mut stream) = ws.split();
@@ -178,6 +179,7 @@ impl Client {
             version: PROTOCOL_VERSION,
             agent_id: agent_id.clone(),
             caps: vec![Cap::Ephemeral, Cap::SenderKey],
+            pubkey: Some(identity.public().to_bytes()),
         };
         out.send(hello)
             .await
@@ -196,7 +198,7 @@ impl Client {
 
     pub async fn connect(url: &str, id: Identity) -> Result<Self> {
         let id = Arc::new(id);
-        let (out, inbox, challenge) = Self::dial(url, &id.agent_id()).await?;
+        let (out, inbox, challenge) = Self::dial(url, &id).await?;
         Ok(Self {
             id,
             url: url.to_string(),
@@ -213,7 +215,7 @@ impl Client {
     /// 对端靠 Members 变化（离开→回来）丢弃旧链并重新握手；本端 Sender Key 换新 epoch。
     /// 调用方负责退避重试（建议 1s 起翻倍、上限 30s）。
     pub async fn reconnect(&mut self) -> Result<()> {
-        let (out, inbox, challenge) = Self::dial(&self.url.clone(), &self.id.agent_id()).await?;
+        let (out, inbox, challenge) = Self::dial(&self.url.clone(), &self.id.clone()).await?;
         self.out = out;
         self.inbox = inbox;
         self.challenge = challenge;
@@ -233,7 +235,17 @@ impl Client {
             if let Some(s) = self.rooms.get_mut(&room_id) {
                 s.keys = keys;
             }
-            self.tx(Frame::Join { room_id, proof }).await?;
+            let sig = self.id.sign(&ac_crypto::room::join_signing_input(
+                &self.challenge,
+                &room_id,
+                &proof,
+            ));
+            self.tx(Frame::Join {
+                room_id,
+                proof,
+                sig,
+            })
+            .await?;
         }
         Ok(())
     }
@@ -285,7 +297,17 @@ impl Client {
         let room_id = keys.room_id;
         let proof = keys.join_proof(&self.challenge);
         let orch = Orchestrator::new(self.id.clone(), keys.psk);
-        self.tx(Frame::Join { room_id, proof }).await?;
+        let sig = self.id.sign(&ac_crypto::room::join_signing_input(
+            &self.challenge,
+            &room_id,
+            &proof,
+        ));
+        self.tx(Frame::Join {
+            room_id,
+            proof,
+            sig,
+        })
+        .await?;
         self.rooms.insert(
             room_id,
             RoomSession {
