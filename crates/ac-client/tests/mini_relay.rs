@@ -59,7 +59,7 @@ async fn conn(stream: tokio::net::TcpStream, st: Arc<Mutex<State>>) {
                     .send(encode(&Frame::Challenge { nonce: challenge }).unwrap())
                     .await;
             }
-            Frame::Join { room_id, proof } => {
+            Frame::Join { room_id, proof, .. } => {
                 let Some(id) = me.clone() else { continue };
                 let mut s = st.lock().await;
                 let room = s.rooms.entry(room_id).or_default();
